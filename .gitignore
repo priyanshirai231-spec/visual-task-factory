@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Logs
 logs
 *.log
@@ -24,3 +25,33 @@ dist-ssr
 *.sw?
 
 .env
+=======
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated files
+backend/static/generated/*
+!backend/static/generated/.gitkeep
+
+# Node
+node_modules/
+dist/
+
+# Testing and cache
+.pytest_cache/
+.mypy_cache/
+
+# Editor
+.vscode/
+.idea/
+>>>>>>> 965bcf640cfd781d504d7d8940b651e15372f8dc
