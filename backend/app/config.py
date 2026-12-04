@@ -27,6 +27,9 @@ class Settings:
     generated_dir: Path = _path_from_env(
         "VTF_GENERATED_DIR", BACKEND_DIR / "static" / "generated"
     )
+    database_path: Path = _path_from_env(
+        "VTF_DATABASE_PATH", BACKEND_DIR / "data" / "tasks.sqlite3"
+    )
 
 
 settings = Settings()
