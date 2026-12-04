@@ -1,64 +1,87 @@
+import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.generators.chart_generator import generate_chart
+from app.api.routes.tasks import router as tasks_router
+from app.config import settings
+
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="Visual Task Factory API",
-    description="Synthetic visual task generation and evaluation",
-    version="1.0.0"
+    title=settings.api_title,
+    description=(
+        "Phase 1 REST API for generating visual benchmark tasks. "
+        "Task generation currently supports the existing chart generator."
+    ),
+    version=settings.api_version,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=list(settings.cors_origins),
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"]
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
 )
 
 app.mount(
     "/generated",
-    StaticFiles(directory="static/generated"),
-    name="generated"
+    StaticFiles(directory=str(settings.generated_dir)),
+    name="generated",
 )
-
-tasks = {}
-
-
-@app.get("/")
-def home():
-    return {
-        "message": "Visual Task Factory API is running!"
-    }
+app.include_router(tasks_router)
 
 
-@app.post("/generate")
-def generate_task():
-
-    task = generate_chart()
-
-    import uuid
-    task_id = str(uuid.uuid4())
-
-    tasks[task_id] = task
-
-    return {
-        "task_id": task_id,
-        "image_url": f"http://127.0.0.1:8000/generated/{task['filename']}",
-        "question": task["question"],
-        "category": "Chart Understanding"
-    }
+def _error_response(status_code: int, code: str, message: str, details=None):
+    return JSONResponse(
+        status_code=status_code,
+        content={
+            "error": {
+                "code": code,
+                "message": message,
+                "details": details,
+            }
+        },
+    )
 
 
-# Development-only endpoint.
-# Never expose this endpoint in the production application.
-@app.get("/debug/{task_id}")
-def debug_task(task_id: str):
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(_request: Request, exc: StarletteHTTPException):
+    message = exc.detail if isinstance(exc.detail, str) else "Request failed"
+    code = "not_found" if exc.status_code == 404 else "http_error"
+    return _error_response(exc.status_code, code, message)
 
-    if task_id not in tasks:
-        return {"error": "Task not found"}
 
-    return tasks[task_id]["ground_truth"]
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(_request: Request, exc: RequestValidationError):
+    return _error_response(
+        422,
+        "validation_error",
+        "Request validation failed",
+        details=jsonable_encoder(exc.errors()),
+    )
+
+
+@app.exception_handler(Exception)
+async def unexpected_exception_handler(_request: Request, exc: Exception):
+    logger.exception("Unhandled API error", exc_info=exc)
+    return _error_response(500, "internal_server_error", "Internal server error")
+
+
+@app.get("/", tags=["status"], summary="Get API status")
+def root_status():
+    """Return a lightweight status response for the API root."""
+    return {"status": "ok", "message": "Visual Task Factory API is running"}
+
+
+@app.get("/health", tags=["status"], summary="Check API health")
+def health_check():
+    """Confirm that the API process is responsive."""
+    return {"status": "healthy"}

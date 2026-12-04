@@ -27,15 +27,18 @@ export function normalizeTask(d, fallback = {}) {
 
 // Generate a new task
 export async function generateTask(payload) {
-  return await apiRequest("/tasks/generate", {
+  const data = await apiRequest("/tasks/generate", {
     method: "POST",
     body: JSON.stringify(payload),
   });
+  const task = normalizeTask(data, payload);
+  saveTask(task);
+  return task;
 }
 
 // Fetch debugging information
-export async function getDebug() {
-  return await apiRequest("/debug");
+export async function getDebug(taskId) {
+  return await apiRequest(`/debug/${encodeURIComponent(taskId)}`);
 }
 
 // Dashboard numbers. Evaluation figures come from GET /results; GET /stats may optionally override total_tasks.
