@@ -18,7 +18,8 @@ export async function apiRequest(endpoint, options = {}) {
 
     if (!response.ok) {
       throw new Error(
-        data?.detail ||
+        data?.error?.message ||
+        (typeof data?.detail === "string" ? data.detail : null) ||
         data?.message ||
         `Request failed with status ${response.status}`
       );

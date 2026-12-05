@@ -1,7 +1,7 @@
-
 from PIL import Image, ImageDraw
 import random
-import os
+
+from app.config import settings
 
 
 def generate_chart():
@@ -49,11 +49,9 @@ def generate_chart():
             fill="black"
         )
 
-    os.makedirs("static/generated", exist_ok=True)
-
     filename = f"chart_{random.randint(100000, 999999)}.png"
 
-    image.save(f"static/generated/{filename}")
+    image.save(settings.generated_dir / filename)
 
     # Independent ground truth
     tallest_index = values.index(max(values))
