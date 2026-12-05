@@ -66,8 +66,14 @@ def generate_chart():
 
     question = "Which category has the tallest bar?"
 
+
+
     return {
         "filename": filename,
         "question": question,
         "ground_truth": ground_truth
     }
+
+if __name__ == "__main__":
+    result = generate_chart()
+    print(result)
