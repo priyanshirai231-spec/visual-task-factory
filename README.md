@@ -3,7 +3,8 @@
 Visual Task Factory creates deterministic chart-and-question tasks, scores
 candidate answers on the backend, and records evaluation results in SQLite.
 The frontend is React + Vite; the API is FastAPI. The API contract is in
-[`BACKEND_CONTRACT.md`](BACKEND_CONTRACT.md).
+[`BACKEND_CONTRACT.md`](BACKEND_CONTRACT.md). See
+[`ARCHITECTURE.md`](ARCHITECTURE.md) for the architecture diagram.
 
 ## Run with the backend
 
