@@ -42,5 +42,5 @@ export async function getEvaluations() {
     return { evals: loadEvals(), source: 'mock' };
   }
   const data = await apiRequest('/evaluations');
-  return { evals: (data.evals ?? []).map(normalizeEval), source: 'backend' };
+  return { evals: (data?.evals ?? []).map(normalizeEval), source: 'backend' };
 }
