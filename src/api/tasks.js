@@ -39,12 +39,12 @@ export async function getStats() {
   const { evals, source } = await getEvaluations();
   const summary = summarize(evals);
   if (!USE_MOCK) {
-    const metrics = await apiRequest('/metrics');
+    const metrics = await apiRequest('/metrics').catch(() => null);
     return {
       source: 'backend',
       evals,
-      total_tasks: metrics.tasks ?? 0,
-      models_tested: metrics.models?.length ?? 0,
+      total_tasks: metrics?.tasks ?? 0,
+      models_tested: metrics?.models?.length ?? 0,
       overall_accuracy: summary.accuracy,
       recent_evaluations: evals.slice(0, 6),
     };
