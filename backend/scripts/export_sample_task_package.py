@@ -15,8 +15,8 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=Path,
-        default=REPOSITORY_ROOT / "sample_tasks" / "visual_task_factory_sample_tasks.zip",
-        help="ZIP output path (default: sample_tasks/visual_task_factory_sample_tasks.zip)",
+        default=REPOSITORY_ROOT / "sample_tasks" / "verisight_sample_tasks.zip",
+        help="ZIP output path (default: sample_tasks/verisight_sample_tasks.zip)",
     )
     parser.add_argument("--seed", type=int, default=20_261_206, help="First unsigned 32-bit task seed.")
     args = parser.parse_args()

@@ -174,7 +174,7 @@ def _render_png(task_data: dict, difficulty: str, variant: str = "standard") -> 
             ax.legend(frameon=False, loc="best")
     ax.set_title(f"{chart_type.replace('_', ' ').title()} Chart", loc="left", fontsize=12, pad=12)
     output = BytesIO()
-    fig.savefig(output, format="png", dpi=150, metadata={"Software": "Visual Task Factory"})
+    fig.savefig(output, format="png", dpi=150, metadata={"Software": "VeriSight"})
     image = output.getvalue()
     plt.close(fig)
     fig.clear()

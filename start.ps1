@@ -71,8 +71,8 @@ $env:VTF_DEBUG = 'false'
 $env:VITE_API_URL = 'http://127.0.0.1:8000'
 $env:VITE_USE_MOCK = 'false'
 
-$apiStdout = Join-Path $env:TEMP "visual-task-factory-api-$PID.out.log"
-$apiStderr = Join-Path $env:TEMP "visual-task-factory-api-$PID.err.log"
+$apiStdout = Join-Path $env:TEMP "verisight-api-$PID.out.log"
+$apiStderr = Join-Path $env:TEMP "verisight-api-$PID.err.log"
 
 try {
     $apiProcess = Start-Process `

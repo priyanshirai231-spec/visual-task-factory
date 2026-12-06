@@ -1,4 +1,4 @@
-# Visual Task Factory API
+# VeriSight API
 
 FastAPI backend for deterministic visual-task generation, backend-only answer
 scoring, optional multimodal model execution, and persisted diagnostics. The

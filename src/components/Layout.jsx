@@ -39,7 +39,7 @@ export default function Layout() {
       <aside className="bg-ink text-white md:min-h-screen md:w-60 md:shrink-0">
         <div className="flex items-center gap-3 px-4 py-5">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-lg font-bold" aria-hidden="true">V</span>
-          <span className="leading-tight"><span className="block text-base font-semibold">Visual Task Factory</span><span className="block text-xs text-white/60">Verified visual benchmarks</span></span>
+          <span className="leading-tight"><span className="block text-base font-semibold">VeriSight</span><span className="block text-xs text-white/60">Verified visual benchmarks</span></span>
         </div>
         {USE_MOCK && (
           <div className="px-4 pb-3">

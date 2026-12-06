@@ -1,6 +1,6 @@
-# Visual Task Factory
+# VeriSight
 
-Visual Task Factory creates deterministic chart-and-question tasks, scores
+VeriSight creates deterministic chart-and-question tasks, scores
 candidate answers on the backend, and records evaluation results in SQLite.
 The frontend is React + Vite; the API is FastAPI. The API contract is in
 [`BACKEND_CONTRACT.md`](BACKEND_CONTRACT.md). See
@@ -89,7 +89,7 @@ deployment have not been implemented.
 ## Sample task package
 
 The repository includes a reproducible ZIP of backend-generated sample tasks at
-[`sample_tasks/visual_task_factory_sample_tasks.zip`](sample_tasks/visual_task_factory_sample_tasks.zip).
+[`sample_tasks/verisight_sample_tasks.zip`](sample_tasks/verisight_sample_tasks.zip).
 It covers every supported reasoning/chart/difficulty combination. The archive
 keeps questions and chart images in `tasks.json` and `images/`, with ground-truth
 answers and reproduction seeds in a separate `answer_key.json`; never send the

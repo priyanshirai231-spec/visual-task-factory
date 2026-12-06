@@ -77,7 +77,7 @@ async def unexpected_exception_handler(_request: Request, exc: Exception):
 @app.get("/", tags=["status"], summary="Get API status")
 def root_status():
     """Return a lightweight status response for the API root."""
-    return {"status": "ok", "message": "Visual Task Factory API is running"}
+    return {"status": "ok", "message": "VeriSight API is running"}
 
 
 @app.get("/health", tags=["status"], summary="Check API health")

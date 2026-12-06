@@ -1,4 +1,4 @@
-// Product logic for the Visual Task Factory frontend: twin pairs, automated model runs, blind tests,
+// Product logic for the VeriSight frontend: twin pairs, automated model runs, blind tests,
 // metrics and validation. Talks to the versioned backend API, or to the in-browser
 // demo engine (factoryMock.js) when VITE_USE_MOCK=true.
 import { API_URL, USE_MOCK, apiRequest } from './client.js';

@@ -18,7 +18,7 @@ def _write_json(path: Path, value: dict) -> None:
 
 
 def main() -> None:
-    parser = ArgumentParser(description="Generate one task with the Visual Task Factory backend.")
+    parser = ArgumentParser(description="Generate one task with the VeriSight backend.")
     parser.add_argument("--chart-type", choices=CHART_TYPES, default="bar")
     parser.add_argument("--reasoning-type", choices=REASONING_TYPES, default="extremum_localization")
     parser.add_argument("--difficulty", choices=DIFFICULTIES, default="medium")

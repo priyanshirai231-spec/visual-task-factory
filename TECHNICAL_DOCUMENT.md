@@ -1,4 +1,4 @@
-# Visual Task Factory — Technical Document
+# VeriSight — Technical Document
 
 **Track:** Innodata AI Hackathon — Track 2: Visual Problem & Model Evaluation  
 **Stack:** Python 3.11+, FastAPI, Matplotlib, NumPy, Pydantic v2, React, Vite, SQLite  
@@ -31,7 +31,7 @@
 
 ## 1. Executive Summary
 
-Visual Task Factory is a deterministic, end-to-end evaluation platform that measures how accurately Vision-Language Models (VLMs) and multimodal AI systems comprehend structured visual data. Rather than relying on static, manually annotated datasets that suffer from label noise and benchmark contamination, the system generates synthetic chart visualizations directly from programmatic ground-truth matrices, synthesizes multi-step visual reasoning queries, and evaluates target AI models against cryptographically isolated reference answers.
+VeriSight is a deterministic, end-to-end evaluation platform that measures how accurately Vision-Language Models (VLMs) and multimodal AI systems comprehend structured visual data. Rather than relying on static, manually annotated datasets that suffer from label noise and benchmark contamination, the system generates synthetic chart visualizations directly from programmatic ground-truth matrices, synthesizes multi-step visual reasoning queries, and evaluates target AI models against cryptographically isolated reference answers.
 
 The platform addresses five core evaluation pillars:
 
@@ -219,7 +219,7 @@ Frozen `Settings` dataclass loaded from `backend/.env` via `python-dotenv`. All 
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `VTF_API_TITLE` | `Visual Task Factory API` | FastAPI title |
+| `VTF_API_TITLE` | `VeriSight API` | FastAPI title |
 | `VTF_API_VERSION` | `1.0.0` | API version string |
 | `VTF_CORS_ORIGINS` | `http://localhost:5173` | Comma-separated allowed origins |
 | `VTF_GENERATED_DIR` | `backend/static/generated` | PNG storage directory |
@@ -829,7 +829,7 @@ cd backend
 python scripts\export_sample_task_package.py
 ```
 
-Produces `sample_tasks/visual_task_factory_sample_tasks.zip` covering every supported reasoning/chart/difficulty combination.
+Produces `sample_tasks/verisight_sample_tasks.zip` covering every supported reasoning/chart/difficulty combination.
 
 ---
 
