@@ -5,4 +5,4 @@ matplotlib
 numpy
 pydantic
 python-dotenv
-Pillow
+httpx

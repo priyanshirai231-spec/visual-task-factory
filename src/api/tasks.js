@@ -1,4 +1,4 @@
-import { api, API_URL, USE_MOCK, apiRequest } from './client.js';
+import { API_URL, USE_MOCK, apiRequest } from './client.js';
 import { mockGenerate } from './mock.js';
 import { getEvaluations } from './evals.js';
 import { summarize } from './analysis.js';
@@ -27,33 +27,32 @@ export function normalizeTask(d, fallback = {}) {
 
 // Generate a new task
 export async function generateTask(payload) {
-  const data = await apiRequest("/tasks/generate", {
+  return await apiRequest("/tasks/generate", {
     method: "POST",
     body: JSON.stringify(payload),
   });
-  const task = normalizeTask(data, payload);
-  saveTask(task);
-  return task;
 }
 
-// Fetch debugging information
-export async function getDebug(taskId) {
-  return await apiRequest(`/debug/${encodeURIComponent(taskId)}`);
-}
-
-// Dashboard numbers. Evaluation figures come from GET /results; GET /stats may optionally override total_tasks.
+// Dashboard numbers are derived from persisted backend evaluation records outside demo mode.
 export async function getStats() {
   const history = loadHistory();
   const { evals, source } = await getEvaluations();
   const summary = summarize(evals);
-  let totalTasks = Math.max(history.length, new Set(evals.map((e) => e.taskId)).size);
   if (!USE_MOCK) {
-    try { totalTasks = (await api.get('/stats')).data.total_tasks ?? totalTasks; } catch { /* optional endpoint */ }
+    const metrics = await apiRequest('/metrics');
+    return {
+      source: 'backend',
+      evals,
+      total_tasks: metrics.tasks ?? 0,
+      models_tested: metrics.models?.length ?? 0,
+      overall_accuracy: summary.accuracy,
+      recent_evaluations: evals.slice(0, 6),
+    };
   }
   return {
     source,
     evals,
-    total_tasks: totalTasks,
+    total_tasks: Math.max(history.length, new Set(evals.map((e) => e.taskId)).size),
     models_tested: new Set(evals.map((e) => e.model)).size,
     overall_accuracy: summary.accuracy,
     recent_evaluations: evals.slice(0, 6),

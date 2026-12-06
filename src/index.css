@@ -33,3 +33,12 @@ body {
     transition: none !important;
   }
 }
+@layer base {
+  body { line-height: 1.55; }
+  h1, h2, h3 { letter-spacing: -0.011em; }
+  table { border-collapse: collapse; }
+  th { font-size: 0.8125rem; text-align: left; }
+  td { padding-block: 0.625rem; }
+  input[type="checkbox"] { accent-color: var(--color-brand); }
+  ::selection { background: var(--color-brand-soft); }
+}

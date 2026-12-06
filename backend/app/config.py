@@ -19,6 +19,11 @@ def _path_from_env(name: str, default: Path) -> Path:
     return configured if configured.is_absolute() else BACKEND_DIR / configured
 
 
+def _models_from_env() -> tuple[str, ...]:
+    configured = os.getenv("VTF_MODELS", "")
+    return tuple(model.strip() for model in configured.split(",") if model.strip())
+
+
 @dataclass(frozen=True)
 class Settings:
     api_title: str = os.getenv("VTF_API_TITLE", "Visual Task Factory API")
@@ -30,6 +35,13 @@ class Settings:
     database_path: Path = _path_from_env(
         "VTF_DATABASE_PATH", BACKEND_DIR / "data" / "tasks.sqlite3"
     )
+    debug: bool = os.getenv(
+        "VTF_DEBUG", os.getenv("DEBUG", "false")
+    ).strip().lower() == "true"
+    model_api_url: str = os.getenv("VTF_MODEL_API_URL", "").strip()
+    model_api_key: str = os.getenv("VTF_MODEL_API_KEY", "").strip()
+    models: tuple[str, ...] = _models_from_env()
+    model_concurrency: int = max(1, int(os.getenv("VTF_MODEL_CONCURRENCY", "3")))
 
 
 settings = Settings()

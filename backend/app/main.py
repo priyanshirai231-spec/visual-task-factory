@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.api.routes.evaluation import router as evaluation_router
 from app.api.routes.tasks import router as tasks_router
 from app.config import settings
 
@@ -16,10 +17,7 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title=settings.api_title,
-    description=(
-        "Phase 1 REST API for generating visual benchmark tasks. "
-        "Task generation currently supports the existing chart generator."
-    ),
+    description="Deterministic visual reasoning task generation and model evaluation API.",
     version=settings.api_version,
 )
 
@@ -36,7 +34,8 @@ app.mount(
     StaticFiles(directory=str(settings.generated_dir)),
     name="generated",
 )
-app.include_router(tasks_router)
+app.include_router(tasks_router, prefix="/api/v1")
+app.include_router(evaluation_router, prefix="/api/v1")
 
 
 def _error_response(status_code: int, code: str, message: str, details=None):

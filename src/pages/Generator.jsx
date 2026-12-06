@@ -1,17 +1,21 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PageHeader, Card, Button, ErrorBanner, Skeleton, EmptyState } from '../components/ui.jsx';
-import { CATEGORIES, DIFFICULTIES, categoryLabel } from '../constants.js';
-import { generateTask, getDebug } from '../api/tasks.js';
-import { errorMessage } from '../api/client.js';
+import { EvidenceImage, BoxKey, CertificateChips } from '../components/TaskViews.jsx';
+import { CATEGORIES, CHARTS_BY_REASONING, CHART_TYPES, DIFFICULTIES, REASONING_TYPES, categoryLabel } from '../constants.js';
+import { generatePair, getCapabilities } from '../api/factory.js';
+import { useAsync } from '../hooks/useAsync.js';
+import { errorMessage, USE_MOCK } from '../api/client.js';
 
-function Choice({ selected, onClick, children, hint }) {
+function Choice({ selected, onClick, children, hint, disabled }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       aria-pressed={selected}
       title={hint}
-      className={`rounded-md border px-3 py-2 text-left text-sm ${
+      className={`rounded-lg border px-3 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
         selected ? 'border-brand bg-brand-soft font-medium text-brand-dark' : 'border-line bg-white hover:bg-paper'
       }`}
     >
@@ -21,34 +25,35 @@ function Choice({ selected, onClick, children, hint }) {
 }
 
 export default function Generator() {
-  const [category, setCategory] = useState(CATEGORIES[0].id);
+  const { data: caps } = useAsync(getCapabilities);
+  const [category, setCategory] = useState(null);
+  const [chartType, setChartType] = useState(null);
   const [difficulty, setDifficulty] = useState('medium');
-  const [task, setTask] = useState(null);
+  const [pair, setPair] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [showBoxes, setShowBoxes] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
-  const [debug, setDebug] = useState({ loading: false, data: null, error: null });
+  const categories = caps?.source === 'backend' ? REASONING_TYPES : CATEGORIES;
+  const selectedCategory = categories.some((item) => item.id === category)
+    ? category
+    : categories[0]?.id ?? CATEGORIES[0].id;
+  const chartOptions = (CHARTS_BY_REASONING[selectedCategory] ?? [])
+    .filter((id) => caps?.chartTypes?.includes(id));
+  const selectedChartType = chartOptions.includes(chartType) ? chartType : chartOptions[0];
+  const task = pair?.original ?? null;
+  const available = (id) => !caps || caps.categories.includes(id);
 
   async function handleGenerate() {
     setLoading(true);
     setError(null);
     setShowAnswer(false);
-    setDebug({ loading: false, data: null, error: null });
     try {
-      setTask(await generateTask({ category, difficulty }));
+      setPair(await generatePair({ category: selectedCategory, chartType: selectedChartType, difficulty }));
     } catch (err) {
       setError(errorMessage(err));
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function handleDebug() {
-    setDebug({ loading: true, data: null, error: null });
-    try {
-      setDebug({ loading: false, data: await getDebug(task.id), error: null });
-    } catch (err) {
-      setDebug({ loading: false, data: null, error: errorMessage(err) });
     }
   }
 
@@ -59,34 +64,49 @@ export default function Generator() {
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <Card title="Settings" className="self-start">
           <fieldset className="mb-4">
-            <legend className="mb-2 text-sm font-medium">Category</legend>
+            <legend className="mb-1.5 text-[13px] font-medium text-ink/80">Question type</legend>
             <div className="grid gap-2">
-              {CATEGORIES.map((c) => (
-                <Choice key={c.id} selected={category === c.id} onClick={() => setCategory(c.id)} hint={c.hint}>
+              {categories.map((c) => (
+                <Choice key={c.id} selected={selectedCategory === c.id} onClick={() => setCategory(c.id)} hint={c.hint} disabled={!available(c.id)}>
                   {c.label}
-                  <span className="block text-xs font-normal text-muted">{c.hint}</span>
+                  <span className="block text-xs font-normal text-muted">{available(c.id) ? c.hint : 'Not supported by the backend yet'}</span>
                 </Choice>
               ))}
             </div>
           </fieldset>
 
-          <fieldset className="mb-5">
-            <legend className="mb-2 text-sm font-medium">Difficulty</legend>
+          {caps?.source === 'backend' && (
+            <fieldset className="mb-4">
+              <label htmlFor="chart-family" className="mb-1.5 block text-[13px] font-medium text-ink/80">Chart family</label>
+              <select
+                id="chart-family"
+                value={selectedChartType ?? ''}
+                onChange={(event) => setChartType(event.target.value)}
+                className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
+              >
+                {chartOptions.map((id) => (
+                  <option key={id} value={id}>{CHART_TYPES.find((chart) => chart.id === id)?.label ?? id}</option>
+                ))}
+              </select>
+            </fieldset>
+          )}
+
+          <fieldset className="mb-4">
+            <legend className="mb-1.5 text-[13px] font-medium text-ink/80">Difficulty</legend>
             <div className="grid grid-cols-3 gap-2">
               {DIFFICULTIES.map((d) => (
-                <Choice key={d.id} selected={difficulty === d.id} onClick={() => setDifficulty(d.id)}>
-                  {d.label}
-                </Choice>
+                <Choice key={d.id} selected={difficulty === d.id} onClick={() => setDifficulty(d.id)}>{d.label}</Choice>
               ))}
             </div>
+            <p className="mt-2 text-xs text-muted">Harder charts have more bars or series and a smaller gap between the competing answers.</p>
           </fieldset>
 
-          <Button onClick={handleGenerate} disabled={loading} className="w-full">
+          <Button onClick={handleGenerate} disabled={loading || !available(selectedCategory)} className="w-full">
             {loading ? 'Generating…' : task ? 'Generate another task' : 'Generate task'}
           </Button>
         </Card>
 
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-6">
           {error && <ErrorBanner message={error} onRetry={handleGenerate} />}
 
           {loading && (
@@ -96,7 +116,7 @@ export default function Generator() {
             </Card>
           )}
 
-          {!loading && !task && !error && <EmptyState>Pick a category and difficulty, then select Generate task.</EmptyState>}
+          {!loading && !task && !error && <EmptyState>Pick a question type and difficulty, then select Generate task.</EmptyState>}
 
           {!loading && task && (
             <Card>
@@ -106,11 +126,9 @@ export default function Generator() {
                 <span className="rounded bg-paper px-2 py-1">ID {task.id}</span>
               </div>
 
-              {task.imageSrc ? (
-                <img src={task.imageSrc} alt="Generated visual task" className="max-h-[480px] w-full max-w-xl rounded-md border border-line bg-paper object-contain" />
-              ) : (
-                <EmptyState>The backend response had no image. Check field names in normalizeTask().</EmptyState>
-              )}
+              <EvidenceImage src={task.imageSrc} alt="Generated visual task" boxes={task.evidenceBoxes} show={showBoxes} />
+              {showBoxes && task.evidenceBoxes?.length > 0 && <BoxKey />}
+              <CertificateChips task={task} />
 
               <div className="mt-4">
                 <div className="text-sm text-muted">Question</div>
@@ -118,21 +136,18 @@ export default function Generator() {
               </div>
 
               <div className="mt-4 flex flex-wrap gap-2">
-                {task.answer != null && (
-                  <Button variant="secondary" onClick={() => setShowAnswer((v) => !v)}>
-                    {showAnswer ? 'Hide reference answer' : 'Show reference answer'}
-                  </Button>
+                {task.evidenceBoxes?.length > 0 && (
+                  <Button variant="secondary" onClick={() => setShowBoxes((v) => !v)}>{showBoxes ? 'Hide evidence regions' : 'Show evidence regions'}</Button>
                 )}
-                <Button variant="secondary" onClick={handleDebug} disabled={debug.loading}>
-                  {debug.loading ? 'Loading…' : 'View debug data'}
-                </Button>
+                {USE_MOCK && task.answer != null && (
+                  <Button variant="secondary" onClick={() => setShowAnswer((v) => !v)}>{showAnswer ? 'Hide reference answer' : 'Show reference answer'}</Button>
+                )}
+                {pair?.twin && <Link to="/twins" state={{ pair }}><Button variant="secondary">See the twin</Button></Link>}
+                <Link to="/test" state={{ taskId: task.id }}><Button>Test this task</Button></Link>
               </div>
 
-              {showAnswer && <p className="mt-3 rounded-md bg-brand-soft p-3 text-sm">Reference answer: <strong>{String(task.answer)}</strong></p>}
-              {debug.error && <div className="mt-3"><ErrorBanner message={debug.error} /></div>}
-              {debug.data && (
-                <pre className="mt-3 max-h-72 overflow-auto rounded-md bg-ink p-3 text-xs text-white">{JSON.stringify(debug.data, null, 2)}</pre>
-              )}
+              {showAnswer && <p className="mt-3 rounded-lg bg-brand-soft p-3 text-sm">Reference answer: <strong>{String(task.answer)}</strong></p>}
+              {!USE_MOCK && <p className="mt-3 text-xs text-muted">Reference answers stay on the backend and are returned only with a scored evaluation.</p>}
             </Card>
           )}
         </div>

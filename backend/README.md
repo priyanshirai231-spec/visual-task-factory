@@ -1,36 +1,53 @@
-# Visual Task Factory API — Phase 2
+# Visual Task Factory API
 
-The backend is a FastAPI service for generating visual benchmark tasks. The current generator produces one chart-understanding task type; the frontend's `category` and `difficulty` request fields are accepted for compatibility but do not change the generated chart yet.
+FastAPI backend for deterministic visual-task generation, backend-only answer
+scoring, optional multimodal model execution, and persisted diagnostics. The
+versioned API contract is documented in the repository-root `BACKEND_CONTRACT.md`.
 
 ## Run locally
 
-From this directory, install the backend dependencies and start the API:
+From this directory:
 
 ```powershell
 python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --reload
 ```
 
-The API listens at `http://127.0.0.1:8000`. Interactive Swagger UI is at `/docs`, ReDoc at `/redoc`, and the OpenAPI schema at `/openapi.json`.
+The API listens at `http://127.0.0.1:8000`; OpenAPI documentation is available at
+`/docs`. Tests require `python -m pip install -r requirements-dev.txt`, then
+`python -m pytest`.
 
-Copy `.env.example` to `.env` to override settings. `VTF_CORS_ORIGINS` accepts a comma-separated origin list; it defaults to `http://localhost:5173`. `VTF_GENERATED_DIR` and `VTF_DATABASE_PATH` can be absolute or relative to this backend directory. Generated image files are served from `/generated/`. The default SQLite database is `backend/data/tasks.sqlite3`; its parent directory and task table are created automatically. The local database file is ignored by Git.
+Copy `.env.example` to `.env` to override settings. `VTF_CORS_ORIGINS` accepts a
+comma-separated list. `VTF_GENERATED_DIR` and `VTF_DATABASE_PATH` may be absolute
+or relative to this backend directory. Images are served at `/generated/`.
 
-## REST surface
+## Model provider
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/` | API status |
-| `GET` | `/health` | Process health |
-| `POST` | `/tasks/generate` | Generate a task; accepts optional `category` and `difficulty` strings |
-| `GET` | `/debug/{task_id}` | Get persisted task ground truth |
-| `GET` | `/generated/{filename}` | Serve a generated image |
+Manual scoring works without provider credentials. To enable automated runs, set
+`VTF_MODEL_API_URL` to an OpenAI-compatible chat-completions endpoint,
+`VTF_MODEL_API_KEY` to its secret key, and `VTF_MODELS` to a comma-separated list
+of model IDs accepted by that endpoint. `VTF_MODEL_CONCURRENCY` bounds concurrent
+provider requests. Never commit credentials.
 
-`POST /generate` remains as a hidden-from-OpenAPI legacy alias of `POST /tasks/generate`. Task metadata and ground truth persist in SQLite across backend restarts; generated image files remain in the configured generated-image directory. A missing debug task returns HTTP 404. API errors use the JSON shape `{"error":{"code":"...","message":"...","details":null}}`; validation errors include an array in `details`.
+## Ground-truth isolation
 
-## Tests
+Public task endpoints return question and image metadata only. Evaluation and
+diagnostic APIs do not expose the task's source data. The optional
+`/api/v1/debug/{task_id}` route is registered only when `VTF_DEBUG=true` (or
+`DEBUG=true`); keep it disabled outside local development.
 
-Install test dependencies with `python -m pip install -r requirements-dev.txt`, then run:
+## Local rendering profile
 
-```powershell
-python -m pytest
-```
+The proposal targets sub-180 ms chart rendering, under 250 MB process memory, and
+approximately 60–90 KB PNGs. A warmed local profile across all 48 supported
+chart/reasoning/difficulty combinations, with three seeds per combination,
+measured 98.8 ms median and 139.2 ms p95 render time (rendering only, excluding
+file writes), with a 173.5 ms maximum. Peak process working set was 118.4 MB.
+PNG size was 28.4 KB median and 97.6 KB maximum. These are host-specific
+observations, not guarantees; the typical PNG is smaller than the proposal's
+approximate size range, while the largest sample is slightly above it.
+The renderer uses a fixed 1200-pixel-wide canvas (720 pixels high for easy and
+medium; 780 for hard) rather than `bbox_inches="tight"`: profiling the tight crop
+raised p95 rendering time to 216.9 ms. Representative fixed-canvas charts were
+visually checked for clipping, and easy multi-line value labels are staggered to
+avoid overlap.

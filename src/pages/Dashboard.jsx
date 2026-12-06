@@ -3,21 +3,15 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import { PageHeader, Card, StatCard, Button, ErrorBanner, Skeleton, EmptyState } from '../components/ui.jsx';
 import { useAsync } from '../hooks/useAsync.js';
 import { getStats } from '../api/tasks.js';
+import { byCategory, fmtPct } from '../api/analysis.js';
 import { errorMessage } from '../api/client.js';
 import { categoryLabel } from '../constants.js';
 
-const pct = (v) => (v == null ? '—' : `${Math.round(v <= 1 ? v * 100 : v)}%`);
 const num = (v) => (v == null ? '—' : v);
-
-function byCategory(history = []) {
-  const counts = {};
-  history.forEach((t) => { counts[t.category] = (counts[t.category] ?? 0) + 1; });
-  return Object.entries(counts).map(([id, count]) => ({ name: categoryLabel(id), count }));
-}
 
 export default function Dashboard() {
   const { data, error, loading, reload } = useAsync(getStats);
-  const chartData = byCategory(data?.history);
+  const chartData = data ? byCategory(data.evals).map((c) => ({ name: c.label, accuracy: Math.round(c.accuracy) })) : [];
 
   return (
     <>
@@ -36,32 +30,27 @@ export default function Dashboard() {
       )}
 
       {data && (
-        <div className="space-y-6">
-          {data.source === 'local' && (
-            <p className="rounded-md bg-amber-50 p-3 text-sm text-warn">
-              The backend has no /stats endpoint yet, so task counts come from tasks generated in this browser. Models and accuracy appear once the backend provides them.
-            </p>
-          )}
+        <div className="space-y-8">
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-3">
             <StatCard label="Tasks generated" value={num(data.total_tasks)} />
             <StatCard label="Models tested" value={num(data.models_tested)} />
-            <StatCard label="Overall accuracy" value={pct(data.overall_accuracy)} />
+            <StatCard label="Overall accuracy" value={fmtPct(data.overall_accuracy)} />
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card title="Tasks by category">
+            <Card title="Accuracy by category">
               {chartData.length === 0 ? (
-                <EmptyState>No tasks yet. Generate one to see this chart.</EmptyState>
+                <EmptyState>No evaluations yet. <Link to="/test" className="text-brand underline">Test a model</Link> to fill this chart.</EmptyState>
               ) : (
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#D9DFDA" vertical={false} />
                       <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                      <Tooltip />
-                      <Bar dataKey="count" fill="#0E6F68" radius={[4, 4, 0, 0]} />
+                      <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 12 }} />
+                      <Tooltip formatter={(v) => `${v}%`} />
+                      <Bar dataKey="accuracy" fill="#0E6F68" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -73,8 +62,8 @@ export default function Dashboard() {
                 <EmptyState>No evaluations yet.</EmptyState>
               ) : (
                 <ul className="divide-y divide-line text-sm">
-                  {data.recent_evaluations.map((e, i) => (
-                    <li key={e.id ?? i} className="flex items-center justify-between gap-3 py-2">
+                  {data.recent_evaluations.map((e) => (
+                    <li key={e.id} className="flex items-center justify-between gap-3 py-2.5">
                       <span>
                         <span className="font-medium">{e.model}</span>
                         <span className="text-muted"> on {categoryLabel(e.category)}</span>
