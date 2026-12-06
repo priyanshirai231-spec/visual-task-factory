@@ -21,6 +21,7 @@ def test_status_openapi_and_cors(api_client):
     assert openapi.status_code == 200
     paths = openapi.json()["paths"]
     assert "/api/v1/tasks/generate" in paths
+    assert "/api/v1/tasks" in paths
     assert "/api/v1/tasks/{task_id}" in paths
     assert "/api/v1/reports/diagnostics" in paths
     assert "/api/v1/debug/{task_id}" not in paths
@@ -71,6 +72,29 @@ def test_generate_public_task_and_image_never_expose_private_data(api_client):
     assert api_client.get(f"/debug/{task['task_id']}").status_code == 404
     assert api_client.get(f"/api/v1/debug/{task['task_id']}").status_code == 404
     (settings.generated_dir / task["image_url"].rsplit("/", 1)[-1]).unlink(missing_ok=True)
+
+
+def test_recent_task_list_returns_public_data_only_and_honors_limit(api_client):
+    generated = [
+        api_client.post(
+            "/api/v1/tasks/generate",
+            json={"reasoning_type": "threshold_filtering", "seed": seed},
+        ).json()
+        for seed in (201, 202)
+    ]
+
+    response = api_client.get("/api/v1/tasks?limit=1")
+
+    assert response.status_code == 200
+    tasks = response.json()["tasks"]
+    assert len(tasks) == 1
+    assert tasks[0]["task_id"] in {task["task_id"] for task in generated}
+    assert tasks[0]["image_url"].startswith("/generated/")
+    assert "created_at" in tasks[0]
+    assert not {"answer", "data", "ground_truth", "seed"} & tasks[0].keys()
+    assert api_client.get("/api/v1/tasks?limit=51").status_code == 422
+    for task in generated:
+        (settings.generated_dir / task["image_url"].rsplit("/", 1)[-1]).unlink(missing_ok=True)
 
 
 def test_twin_generation_returns_paired_public_tasks_with_same_private_data(api_client):

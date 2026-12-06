@@ -32,6 +32,13 @@ same underlying data, question, answer key, and `pair_id`; the twin image uses
 an alternate series palette and axis-label rotation, disclosed by its `variant`
 and `change_note` fields. Both task records are persisted together.
 
+### `GET /api/v1/tasks`
+
+Returns recent public task summaries in newest-first order. The optional `limit`
+query parameter ranges from 1 to 50 and defaults to 8. Summaries include the
+question, chart metadata, image URL, and creation timestamp; they omit the answer
+key, seed, and source data.
+
 ### `GET /api/v1/tasks/{task_id}`
 
 Returns the same public task metadata as generation. Unknown task IDs return 404.

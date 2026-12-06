@@ -1,8 +1,13 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from app.config import settings
-from app.schemas.task_schema import TaskGenerationRequest, TaskGenerationResponse, TaskResponse
-from app.services.task_service import create_task, get_public_task
+from app.schemas.task_schema import (
+    TaskGenerationRequest,
+    TaskGenerationResponse,
+    TaskListResponse,
+    TaskResponse,
+)
+from app.services.task_service import create_task, get_public_task, list_public_tasks
 from app.storage.task_store import get_task
 
 
@@ -21,6 +26,15 @@ def generate_task(request: TaskGenerationRequest):
         return create_task(request)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.get(
+    "/tasks",
+    response_model=TaskListResponse,
+    summary="List recent public tasks",
+)
+def read_recent_tasks(limit: int = Query(default=8, ge=1, le=50)):
+    return {"tasks": list_public_tasks(limit)}
 
 
 @router.get(

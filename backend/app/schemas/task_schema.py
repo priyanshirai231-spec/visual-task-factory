@@ -34,6 +34,22 @@ class PublicTaskResponse(TaskResponse):
     pass
 
 
+class TaskSummaryResponse(BaseModel):
+    task_id: str
+    image_url: str
+    question: str
+    category: str
+    reasoning_type: str
+    chart_type: str
+    difficulty: str
+    pair_id: str | None = None
+    created_at: str
+
+
+class TaskListResponse(BaseModel):
+    tasks: list[TaskSummaryResponse]
+
+
 class EvaluateRequest(BaseModel):
     task_id: str
     model: str = "manual"

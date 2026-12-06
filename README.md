@@ -53,7 +53,9 @@ To run the frontend without the backend, set `VITE_USE_MOCK=true` and run
 `npm run dev`. Demo-mode model responses are simulated, not benchmark evidence.
 The app marks mock-generated tasks, sample evaluations, and simulated model
 answers as demo data. In backend mode, task generation, persistence, and manual
-answer scoring are real backend operations.
+answer scoring are real backend operations. Use **Reset demo** in the sidebar
+to clear this browser's demo tasks and evaluations and restore the fresh
+showcase state; backend data is not affected.
 
 ## Optional model provider
 
@@ -75,6 +77,7 @@ from the same environment file.
   counterfactual tasks with flipped answers.
 - Bounded benchmarks persist individual outcomes and a shared benchmark ID.
 - SQLite persistence, diagnostics, and deterministic task-data validation.
+- The Dashboard includes a recent-task feed with the generated chart images.
 
 The deterministic validator checks generated task data and answer keys against
 the stored seed. It is not an independent visual or pixel-level chart audit.
@@ -82,13 +85,44 @@ Automated model comparisons require a configured provider; without one, manual
 answer scoring remains available. Independent visual answer auditing and hosted
 deployment have not been implemented.
 
+## Sample task package
+
+The repository includes a reproducible ZIP of backend-generated sample tasks at
+[`sample_tasks/visual_task_factory_sample_tasks.zip`](sample_tasks/visual_task_factory_sample_tasks.zip).
+It covers every supported reasoning/chart/difficulty combination. The archive
+keeps questions and chart images in `tasks.json` and `images/`, with ground-truth
+answers and reproduction seeds in a separate `answer_key.json`; never send the
+answer key to a model.
+
+Regenerate it from the repository root with:
+
+```powershell
+cd backend
+python scripts\export_sample_task_package.py
+```
+
+## Generate a task from the CLI
+
+From the repository root, run:
+
+```powershell
+cd backend
+python scripts\generate_task.py --reasoning-type cross_category_delta --chart-type grouped_bar --difficulty medium --seed 42
+```
+
+The command creates a unique folder under `generated_tasks` containing the
+chart and model-facing `task.json`, plus a separate `answer_key.json` with the
+ground truth and seed. Never send the answer key to a model.
+
 ## Development checks
 
 ```powershell
 npm run build
+New-Item -ItemType Directory -Force .\validation | Out-Null
 cd backend
 python -m pip install -r requirements-dev.txt
-python -m pytest -q
+python -m pytest -q --junitxml ..\validation\backend-tests.xml 2>&1 |
+  Tee-Object -FilePath ..\validation\backend-tests.txt
 ```
 
 Generated images and the SQLite database are stored under `backend/static` and

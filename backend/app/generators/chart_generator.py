@@ -187,6 +187,7 @@ def generate_chart(
     difficulty: str = "medium",
     seed: int | None = None,
     variant: str = "standard",
+    output_dir: str | Path | None = None,
 ) -> dict:
     if variant not in ("standard", "twin"):
         raise ValueError(f"Unsupported rendering variant: {variant}")
@@ -194,7 +195,9 @@ def generate_chart(
     task_data = build_task_data(chart_type, reasoning_type, difficulty, actual_seed)
     image = _render_png(task_data, difficulty, variant)
     filename = f"chart_{secrets.token_hex(12)}.png"
-    target = settings.generated_dir / filename
+    target_dir = settings.generated_dir if output_dir is None else Path(output_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / filename
     target.write_bytes(image)
     return {
         "filename": filename,

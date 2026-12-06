@@ -58,3 +58,28 @@ export async function getStats() {
     recent_evaluations: evals.slice(0, 6),
   };
 }
+
+export async function getRecentTasks(limit = 8) {
+  if (USE_MOCK) {
+    return {
+      source: 'mock',
+      tasks: loadHistory().slice(0, limit).map((task) => ({
+        id: task.id,
+        category: task.category,
+        difficulty: task.difficulty,
+        imageSrc: task.imageSrc,
+        question: task.question,
+      })),
+    };
+  }
+
+  const data = await apiRequest(`/tasks?limit=${encodeURIComponent(limit)}`);
+  return {
+    source: 'backend',
+    tasks: (data.tasks ?? []).map((task) => ({
+      ...normalizeTask(task),
+      chartType: task.chart_type,
+      createdAt: task.created_at,
+    })),
+  };
+}

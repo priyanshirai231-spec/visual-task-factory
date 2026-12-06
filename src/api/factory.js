@@ -2,7 +2,7 @@
 // metrics and validation. Talks to the versioned backend API, or to the in-browser
 // demo engine (factoryMock.js) when VITE_USE_MOCK=true.
 import { API_URL, USE_MOCK, apiRequest } from './client.js';
-import { loadHistory, saveEval, saveTask, setEvals } from './store.js';
+import { clearHistory, loadHistory, saveEval, saveTask, setEvals } from './store.js';
 import { CATEGORIES, MODELS } from '../constants.js';
 import { checkAnswer, classifyError, makePair, runMutationTest, simulateModel, verifyTask } from './factoryMock.js';
 
@@ -33,15 +33,17 @@ export function listTasks() {
 }
 export function loadRuns() { return read(RUNS_KEY); }
 function saveRun(run) { write(RUNS_KEY, [run, ...read(RUNS_KEY)].slice(0, RUN_CAP)); }
-export function resetResults() {
+export function resetDemoData() {
+  if (!USE_MOCK) return;
   write(RUNS_KEY, []);
   write(TASKS_KEY, []);
+  clearHistory();
   setEvals([]);
-  try { localStorage.setItem(SEEDED_KEY, '1'); } catch { /* ignore */ }
+  try { localStorage.removeItem(SEEDED_KEY); } catch { /* ignore */ }
 }
 
 // Demo mode only: the first time the app opens with no data, run a small simulated benchmark so every page
-// (Dashboard, Results, Evaluation log) has something to show. Runs once per browser; Reset results keeps it empty.
+// (Dashboard, Results, Evaluation log) has something to show. Runs once per browser until the demo is reset.
 const SEEDED_KEY = 'vtf.demo.seeded';
 let seeding = null;
 export function ensureDemoData() {

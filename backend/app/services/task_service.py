@@ -3,7 +3,7 @@ from uuid import uuid4
 from app.config import settings
 from app.generators.chart_generator import CHARTS_BY_REASONING, generate_chart
 from app.schemas.task_schema import TaskGenerationRequest
-from app.storage.task_store import get_task, save_tasks
+from app.storage.task_store import get_task, list_tasks, save_tasks
 
 
 _LEGACY_CATEGORIES = {
@@ -93,3 +93,13 @@ def public_task(task: dict) -> dict:
 def get_public_task(task_id: str) -> dict | None:
     task = get_task(task_id)
     return public_task(task) if task else None
+
+
+def list_public_tasks(limit: int = 8) -> list[dict]:
+    return [
+        {
+            **public_task(task),
+            "created_at": task["created_at"],
+        }
+        for task in list_tasks(limit)
+    ]

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { PageHeader, Card, StatCard, Button, ErrorBanner, Skeleton, EmptyState } from '../components/ui.jsx';
 import { useAsync } from '../hooks/useAsync.js';
-import { getCapabilities, getMetrics, getValidation, resetResults, runBenchmark } from '../api/factory.js';
+import { getCapabilities, getMetrics, getValidation, runBenchmark } from '../api/factory.js';
 import { errorMessage, USE_MOCK } from '../api/client.js';
 import { errorLabel, modelName } from '../constants.js';
 
@@ -54,12 +54,6 @@ export default function Results() {
     }
   }
 
-  function reset() {
-    resetResults();
-    metricsQ.refetch();
-    validationQ.refetch();
-  }
-
   const accuracyChart = rows.map((m) => ({ name: modelName(m.model), Accuracy: num(m.accuracy), 'Pair accuracy': num(m.pairAccuracy) }));
   const diffChart = DIFFS.map(([id, label]) => ({ difficulty: label, ...Object.fromEntries(rows.map((m) => [modelName(m.model), num(m.byDifficulty[id])])) }));
   const errorKeys = [...new Set(rows.flatMap((m) => Object.keys(m.errors)))];
@@ -98,7 +92,6 @@ export default function Results() {
             Include blind runs
           </label>
           <Button onClick={start} disabled={running || !caps || chosen.length === 0}>{running ? 'Running…' : 'Run benchmark'}</Button>
-          {USE_MOCK && <Button variant="secondary" onClick={reset} disabled={running}>Reset results</Button>}
         </div>
         {running && (
           <div className="mt-4" role="status" aria-live="polite">

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { API_URL, USE_MOCK, ping } from '../api/client.js';
+import { resetDemoData } from '../api/factory.js';
 import { Button } from './ui.jsx';
 
 const NAV = [
@@ -27,6 +28,12 @@ function useBackendStatus() {
 export default function Layout() {
   const [online, recheck] = useBackendStatus();
 
+  function handleResetDemo() {
+    if (!window.confirm('Reset this browser’s demo data and reload the showcase? Backend data will not be changed.')) return;
+    resetDemoData();
+    window.location.reload();
+  }
+
   return (
     <div className="min-h-screen md:flex">
       <aside className="bg-ink text-white md:min-h-screen md:w-60 md:shrink-0">
@@ -34,6 +41,11 @@ export default function Layout() {
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-lg font-bold" aria-hidden="true">V</span>
           <span className="leading-tight"><span className="block text-base font-semibold">Visual Task Factory</span><span className="block text-xs text-white/60">Verified visual benchmarks</span></span>
         </div>
+        {USE_MOCK && (
+          <div className="px-4 pb-3">
+            <Button variant="secondary" className="w-full" onClick={handleResetDemo}>Reset demo</Button>
+          </div>
+        )}
         <nav className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:pb-0" aria-label="Main">
           {NAV.map((n) => (
             <NavLink
